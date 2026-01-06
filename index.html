@@ -2,132 +2,122 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OncoVision | Breast Cancer Diagnostic AI</title>
+    <title>OncoVision AI | Diagnostic Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-slate-50 min-h-screen font-sans">
 
-    <nav class="bg-white shadow-sm border-b border-slate-200 py-4">
-        <div class="max-w-5xl mx-auto px-4 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-microscope text-blue-600 text-2xl"></i>
-                <span class="text-xl font-bold text-slate-800 tracking-tight">OncoVision <span class="text-blue-600">AI</span></span>
+    <nav class="bg-indigo-900 text-white p-6 shadow-xl mb-8">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-microscope text-3xl text-indigo-300"></i>
+                <h1 class="text-2xl font-bold uppercase tracking-widest">OncoVision <span class="font-light">AI</span></h1>
             </div>
-            <div class="text-sm text-slate-500 font-medium">Wisconsin Diagnostic Pipeline</div>
+            <span class="text-indigo-200 text-sm italic">Precision Diagnostic Interface</span>
         </div>
     </nav>
 
-    <main class="max-w-4xl mx-auto px-4 py-10">
-        <div class="text-center mb-10">
-            <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Tumor Classification Portal</h1>
-            <p class="text-slate-600">Enter the fine-needle aspirate (FNA) measurements below for automated diagnostic analysis.</p>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-            <div class="p-8">
-                <div class="flex items-center gap-2 mb-6 text-slate-700 font-semibold">
-                    <i class="fa-solid fa-file-import text-blue-500"></i>
-                    Input Feature Vector (30 Measurements)
-                </div>
-
-                <div class="relative">
-                    <textarea id="featureInput" 
-                        class="w-full h-32 p-4 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all outline-none text-slate-700 font-mono text-sm"
-                        placeholder="Paste 30 comma-separated values here..."></textarea>
-                    
-                    <button onclick="useSample()" class="absolute top-2 right-2 text-xs bg-white border border-slate-300 px-2 py-1 rounded hover:bg-slate-50 transition shadow-sm">
-                        Use Sample Data
-                    </button>
-                </div>
-
-                <button onclick="sendPrediction()" id="predictBtn"
-                    class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-3">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    Run Diagnostic Analysis
+    <div class="max-w-6xl mx-auto px-4 pb-20">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-indigo-50 p-6 border-b border-indigo-100 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-indigo-900">Patient FNA Data Entry</h2>
+                <button onclick="fillSample()" class="text-sm bg-white border border-indigo-200 px-4 py-2 rounded-lg hover:bg-indigo-100 transition font-semibold text-indigo-700">
+                    <i class="fa-solid fa-vial mr-2"></i>Load Sample Data
                 </button>
             </div>
 
-            <div id="resultContainer" class="hidden border-t border-slate-100 bg-slate-50 p-8 transition-all">
-                <div class="flex flex-col items-center">
-                    <div id="resultIcon" class="w-16 h-16 rounded-full flex items-center justify-center mb-4">
-                        </div>
-                    <div class="text-center">
-                        <p class="text-sm uppercase tracking-widest text-slate-500 font-bold mb-1">AI Prediction</p>
-                        <h2 id="resultLabel" class="text-4xl font-black mb-2">---</h2>
-                        <p id="resultDesc" class="text-slate-600 max-w-md mx-auto"></p>
+            <form id="cancerForm" class="p-8">
+                <div id="inputGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     </div>
+
+                <div class="mt-12 flex flex-col items-center">
+                    <button type="submit" id="submitBtn" class="bg-indigo-600 hover:bg-indigo-800 text-white text-xl font-bold py-5 px-16 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center gap-3">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        Generate Diagnostic Report
+                    </button>
+                </div>
+            </form>
+
+            <div id="resultArea" class="hidden p-10 border-t-4 transition-all duration-500">
+                <div class="flex flex-col items-center">
+                    <div id="statusIcon" class="text-6xl mb-4"></div>
+                    <h3 id="statusLabel" class="text-5xl font-black mb-2 uppercase tracking-tighter"></h3>
+                    <p id="probability" class="text-slate-500 text-lg font-medium"></p>
                 </div>
             </div>
         </div>
-
-        <p class="text-center text-xs text-slate-400 mt-8">
-            <i class="fa-solid fa-circle-info mr-1"></i> 
-            This is an AI-assisted tool. Results should be verified by a certified medical professional.
-        </p>
-    </main>
+    </div>
 
     <script>
-        const sampleData = "17.99,10.38,122.8,1001,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,25.38,17.33,184.6,2019,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189";
+        // List of all 30 features
+        const features = [
+            "radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean",
+            "compactness_mean", "concavity_mean", "concave points_mean", "symmetry_mean", "fractal_dimension_mean",
+            "radius_se", "texture_se", "perimeter_se", "area_se", "smoothness_se",
+            "compactness_se", "concavity_se", "concave points_se", "symmetry_se", "fractal_dimension_se",
+            "radius_worst", "texture_worst", "perimeter_worst", "area_worst", "smoothness_worst",
+            "compactness_worst", "concavity_worst", "concave points_worst", "symmetry_worst", "fractal_dimension_worst"
+        ];
 
-        function useSample() {
-            document.getElementById('featureInput').value = sampleData;
+        // Generate the 30 input fields automatically
+        const grid = document.getElementById('inputGrid');
+        features.forEach(f => {
+            const cleanName = f.replace(/_/g, ' ');
+            grid.innerHTML += `
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">${cleanName}</label>
+                    <input type="number" name="${f}" step="any" required 
+                        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all font-mono text-sm">
+                </div>
+            `;
+        });
+
+        function fillSample() {
+            const sample = [17.99,10.38,122.8,1001,0.1184,0.2776,0.3001,0.1471,0.2419,0.07871,1.095,0.9053,8.589,153.4,0.006399,0.04904,0.05373,0.01587,0.03003,0.006193,25.38,17.33,184.6,2019,0.1622,0.6656,0.7119,0.2654,0.4601,0.1189];
+            features.forEach((f, i) => {
+                document.getElementsByName(f)[0].value = sample[i];
+            });
         }
 
-        async function sendPrediction() {
-            const btn = document.getElementById('predictBtn');
-            const resultContainer = document.getElementById('resultContainer');
-            const input = document.getElementById('featureInput').value;
-            const featureArray = input.split(',').map(v => parseFloat(v.trim()));
-
-            if (featureArray.length !== 30) {
-                alert(`Error: Expected 30 features, but found ${featureArray.length}.`);
-                return;
-            }
-
-            // Loading State
-            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Processing...`;
-            btn.disabled = true;
+        document.getElementById('cancerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Analyzing...`;
+            
+            const formData = new FormData(e.target);
+            const payload = Object.fromEntries(formData.entries());
 
             try {
-                const response = await fetch('http://127.0.0.1:8000/predict', {
+                const response = await fetch('https://pytorch-breast-cancer-predictor.onrender.com/predict', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ features: featureArray })
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
                 });
-                
-                const data = await response.json();
-                
-                // Show Result
-                resultContainer.classList.remove('hidden');
-                const labelObj = document.getElementById('resultLabel');
-                const descObj = document.getElementById('resultDesc');
-                const iconObj = document.getElementById('resultIcon');
+                const res = await response.json();
 
-                if (data.label === "Malignant") {
-                    labelObj.innerText = "Malignant Detected";
-                    labelObj.className = "text-4xl font-black mb-2 text-red-600";
-                    descObj.innerText = "The neural network has identified patterns consistent with cancerous cell structures.";
-                    iconObj.innerHTML = `<i class="fa-solid fa-biohazard text-2xl text-red-600"></i>`;
-                    iconObj.className = "w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-red-100";
+                const area = document.getElementById('resultArea');
+                const label = document.getElementById('statusLabel');
+                const icon = document.getElementById('statusIcon');
+                
+                area.classList.remove('hidden');
+                document.getElementById('probability').innerText = `Probability: ${res.probability}`;
+
+                if(res.prediction === 1) {
+                    area.className = "p-10 border-t-8 border-red-500 bg-red-50";
+                    label.innerText = "Malignant";
+                    label.className = "text-5xl font-black mb-2 text-red-700 uppercase";
+                    icon.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-600"></i>`;
                 } else {
-                    labelObj.innerText = "Benign (Normal)";
-                    labelObj.className = "text-4xl font-black mb-2 text-emerald-600";
-                    descObj.innerText = "The analysis suggests the cell structures are non-cancerous/benign.";
-                    iconObj.innerHTML = `<i class="fa-solid fa-shield-check text-2xl text-emerald-600"></i>`;
-                    iconObj.className = "w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-emerald-100";
+                    area.className = "p-10 border-t-8 border-emerald-500 bg-emerald-50";
+                    label.innerText = "Benign";
+                    label.className = "text-5xl font-black mb-2 text-emerald-700 uppercase";
+                    icon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>`;
                 }
-
-                resultContainer.scrollIntoView({ behavior: 'smooth' });
-
-            } catch (err) {
-                alert("API Error. Make sure your FastAPI server is running.");
-            } finally {
-                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Run Diagnostic Analysis`;
-                btn.disabled = false;
-            }
-        }
+                area.scrollIntoView({ behavior: 'smooth' });
+            } catch(e) { alert("Error connecting to API"); }
+            finally { btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart"></i> Generate Diagnostic Report`; }
+        });
     </script>
 </body>
 </html>
