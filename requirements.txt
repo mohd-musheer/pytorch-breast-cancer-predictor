@@ -1,7 +1,10 @@
-torch
-scikit-learn
-pandas
-pydantic
+
 fastapi
 uvicorn
+pydantic
+
+--find-links https://download.pytorch.org/whl/cpu
+torch
+scikit-learn
 numpy
+pandas
