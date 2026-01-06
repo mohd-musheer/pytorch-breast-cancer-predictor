@@ -1,7 +1,10 @@
 # Breast Cancer Diagnostic Pipeline (PyTorch)
 
 This project implements a complete machine learning workflow to predict whether a breast tumor is **Malignant** or **Benign** based on cell nucleus measurements. It uses a custom PyTorch pipeline that handles feature scaling, training, and model persistence.
+live on : https://pytorch-breast-cancer-predictor.onrender.com
 
+
+docker : https://hub.docker.com/repository/docker/mohdmusheer/pytorch-breast-cancer-predictor/general
 ## 🚀 Key Features
 * **Custom TorchPipeline Class:** Wraps training, scaling, and inference into a single modular object.
 * **OOP Design:** Separate `MyModel` and `Predictor` classes for clean deployment.
